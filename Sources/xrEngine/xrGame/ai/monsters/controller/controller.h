@@ -152,7 +152,7 @@ public:
 
 
 public:
-	enum EMentalState {
+	enum EMentalState : int {
 		eStateIdle,
 		eStateDanger
 	} m_mental_state;

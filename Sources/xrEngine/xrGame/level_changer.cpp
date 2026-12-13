@@ -183,3 +183,5 @@ void CLevelChanger::update_actor_invitation()
 		}
 	}
 }
+// Inline functions this file calls (Visual C++ found an out-of-line copy elsewhere).
+#include "ai_object_location_impl.h"

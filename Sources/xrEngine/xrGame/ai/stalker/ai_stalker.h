@@ -42,14 +42,14 @@
 #endif
 
 namespace MonsterSpace {
-	enum EMovementDirection;
+	enum EMovementDirection : int;
 };
 
 namespace StalkerSpace {
-	enum EBodyAction;
+	enum EBodyAction : int;
 };
 
-enum ECriticalWoundType;
+enum ECriticalWoundType : int;
 
 class CALifeSimulator;
 class CCharacterPhysicsSupport;

@@ -9,7 +9,7 @@
 #pragma once
 
 namespace ObjectHandlerSpace {
-	enum EWorldProperties {
+	enum EWorldProperties : int {
 		eWorldPropertyItemID		= u32(0),
 		eWorldPropertyHidden,
 		eWorldPropertyStrapped,

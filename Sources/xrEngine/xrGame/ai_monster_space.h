@@ -11,31 +11,31 @@
 #include "xrserver_space.h"
 
 namespace MonsterSpace {
-	enum EMentalState {
+	enum EMentalState : int {
 		eMentalStateDanger = u32(0),
 		eMentalStateFree,
 		eMentalStatePanic,
 	};
 
-	enum EBodyState {
+	enum EBodyState : int {
 		eBodyStateCrouch = 0,
 		eBodyStateStand,
 	};
 
-	enum EMovementType {
+	enum EMovementType : int {
 		eMovementTypeWalk = 0,
 		eMovementTypeRun,
 		eMovementTypeStand,
 	};
 
-	enum EMovementDirection {
+	enum EMovementDirection : int {
 		eMovementDirectionForward = 0,
 		eMovementDirectionBackward,
 		eMovementDirectionLeft,
 		eMovementDirectionRight,
 	};
 
-	enum EObjectAction {
+	enum EObjectAction : int {
 		eObjectActionSwitch1,
 		eObjectActionSwitch2,
 		eObjectActionReload1,
@@ -74,7 +74,7 @@ namespace MonsterSpace {
 		float			speed;
 	};
 
-	enum EScriptMonsterMoveAction {
+	enum EScriptMonsterMoveAction : int {
 		eMA_WalkFwd,
 		eMA_WalkBkwd,
 		eMA_Run,
@@ -83,13 +83,13 @@ namespace MonsterSpace {
 		eMA_Steal
 	};
 	
-	enum EScriptMonsterSpeedParam {
+	enum EScriptMonsterSpeedParam : int {
 		eSP_Default				= u32(0),
 		eSP_ForceSpeed,	
 		eSP_None				= u32(-1),
 	};
 
-	enum EScriptMonsterAnimAction {
+	enum EScriptMonsterAnimAction : int {
 		eAA_StandIdle, 
 		eAA_SitIdle,			
 		eAA_LieIdle,			
@@ -102,7 +102,7 @@ namespace MonsterSpace {
 		eAA_NoAction			= u32(-1)
 	};
 
-	enum EScriptMonsterGlobalAction {
+	enum EScriptMonsterGlobalAction : int {
 		eGA_Rest				= u32(0),
 		eGA_Eat,
 		eGA_Attack,
@@ -110,12 +110,12 @@ namespace MonsterSpace {
 		eGA_None				= u32(-1)
 	};
 
-	enum EScriptSoundAnim {
+	enum EScriptSoundAnim : int {
 		eAnimSoundCustom		= u32(0),
 		eAnimSoundDefault,
 	};
 
-	enum EMonsterHeadAnimType {
+	enum EMonsterHeadAnimType : int {
 		eHeadAnimNormal			= u32(0),
 		eHeadAnimAngry,
 		eHeadAnimGlad,

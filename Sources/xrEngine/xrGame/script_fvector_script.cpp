@@ -12,7 +12,7 @@
 using namespace luabind;
 
 #pragma optimize("s",on)
-void CScriptFvector::script_register(lua_State *L)
+template<> void CScriptFvector::script_register(lua_State *L)
 {
 	module(L)
 	[

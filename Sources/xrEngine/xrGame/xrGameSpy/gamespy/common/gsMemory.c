@@ -73,7 +73,7 @@ void * _gsi_memalign	(size_t boundary, size_t size)
 }
 #elif defined (_WIN32)
 
-#if (_MSC_VER < 1300)
+#if defined(_MSC_VER) && (_MSC_VER < 1300)
 // extern added for vc6 compatability.
 extern void * __cdecl _aligned_malloc(size_t size, int boundary);
 #endif

@@ -13,7 +13,7 @@
 	template <template <typename _T> class _vertex> 
 
 
-#define CVertexPathBuilder		CVertexPath<bEuclidianHeuristics>::CDataStorage<_vertex>
+#define CVertexPathBuilder		CVertexPath<bEuclidianHeuristics>::template CDataStorage<_vertex>
 
 TEMPLATE_SPECIALIZATION
 IC	CVertexPathBuilder::CDataStorage			(const u32 vertex_count)
@@ -53,7 +53,7 @@ TEMPLATE_SPECIALIZATION
 IC	void CVertexPathBuilder::get_node_path	(xr_vector<_index_type> &path, CGraphVertex *best)
 {
 	CGraphVertex			*t1 = best, *t2 = best->back();
-	for (u32 i=1; t2; t1 = t2, t2 = t2->back(), ++i) ;
+	u32 i=1; for (; t2; t1 = t2, t2 = t2->back(), ++i) ;
 
 	path.resize				(i);
 
@@ -61,8 +61,8 @@ IC	void CVertexPathBuilder::get_node_path	(xr_vector<_index_type> &path, CGraphV
 	path[--i]				= best->index();
 	t2						= t1->back();
 
-	xr_vector<_index_type>::reverse_iterator	I = path.rbegin();
-	xr_vector<_index_type>::reverse_iterator	E = path.rend();
+	typename xr_vector<_index_type>::reverse_iterator	I = path.rbegin();
+	typename xr_vector<_index_type>::reverse_iterator	E = path.rend();
 	for (++I ; t2; t2 = t2->back(), ++I)
 		*I = t2->index();
 }

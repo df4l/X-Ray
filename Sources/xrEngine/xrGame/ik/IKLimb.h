@@ -5,7 +5,7 @@
 #include "../../SkeletonAnimated.h"
 #include "../ik_anim_state.h"
 class	CKinematics	;
-class	CDB::TRI	;
+namespace CDB { class TRI; }
 struct SCalculateData;
 struct SIKCollideData;
 class  CGameObject;

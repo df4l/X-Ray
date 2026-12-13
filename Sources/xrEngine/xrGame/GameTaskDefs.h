@@ -1,6 +1,6 @@
 #pragma once
 
-enum ETaskState {
+enum ETaskState : int {
 	eTaskStateFail			= 0,
 	eTaskStateInProgress,
 	eTaskStateCompleted,

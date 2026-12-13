@@ -15,7 +15,7 @@
 		template <typename _T> class _vertex\
 	>
 
-#define CDoubleLinkedList	CDataStorageDoubleLinkedList<sorted>::CDataStorage<_data_storage,_vertex>
+#define CDoubleLinkedList	CDataStorageDoubleLinkedList<sorted>::template CDataStorage<_data_storage,_vertex>
 
 TEMPLATE_SPECIALIZATION
 IC	CDoubleLinkedList::CDataStorage			(const u32 vertex_count, const _dist_type _max_distance = _dist_type(u32(-1))) :

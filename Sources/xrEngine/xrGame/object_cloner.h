@@ -20,7 +20,7 @@ struct CCloner {
 		template <>
 		IC	static void clone<true>(const T &_1, T &_2)
 		{
-			_2				= xr_new<object_type_traits::remove_pointer<T>::type>(*_1);
+			_2				= xr_new<typename object_type_traits::remove_pointer<T>::type>(*_1);
 			CCloner::clone	(*_1,*_2);
 		}
 	};
@@ -43,7 +43,7 @@ struct CCloner {
 	template <typename T1, typename T2>
 	IC	static void clone(const std::pair<T1,T2> &_1, std::pair<T1,T2> &_2)
 	{
-		clone(const_cast<object_type_traits::remove_const<T1>::type&>(_1.first),const_cast<object_type_traits::remove_const<T1>::type&>(_2.first));
+		clone(const_cast<typename object_type_traits::remove_const<T1>::type&>(_1.first),const_cast<typename object_type_traits::remove_const<T1>::type&>(_2.first));
 		clone(_1.second,_2.second);
 	}
 
@@ -51,9 +51,9 @@ struct CCloner {
 	IC	static void clone(const svector<T,size> &_1, svector<T,size> &_2)
 	{
 		_2.resize						(_1.size());
-		svector<T,size>::iterator		J = _2.begin();
-		svector<T,size>::const_iterator	I = _1.begin(); 
-		svector<T,size>::const_iterator	E = _1.end();
+		typename svector<T,size>::iterator		J = _2.begin();
+		typename svector<T,size>::const_iterator	I = _1.begin(); 
+		typename svector<T,size>::const_iterator	E = _1.end();
 		for ( ; I != E; ++I, ++J)
 			clone						(*I,*J);
 	}
@@ -159,7 +159,7 @@ struct CCloner {
 		template <bool a>
 		IC	static void clone(const T &_1, T &_2)
 		{
-			CHelper<T>::clone<object_type_traits::is_pointer<T>::value>(_1,_2);
+			CHelper<T>::template clone<object_type_traits::is_pointer<T>::value>(_1,_2);
 		}
 
 		template <>
@@ -172,7 +172,7 @@ struct CCloner {
 	template <typename T>
 	IC	static void clone(const T &_1, T &_2)
 	{
-		CHelper4<T>::clone<object_type_traits::is_stl_container<T>::value>(_1,_2);
+		CHelper4<T>::template clone<object_type_traits::is_stl_container<T>::value>(_1,_2);
 	}
 };
 

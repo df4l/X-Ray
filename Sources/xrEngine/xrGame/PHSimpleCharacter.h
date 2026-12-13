@@ -6,7 +6,7 @@
 #include "IColisiondamageInfo.h"
 #include "GameMtlLib.h"
 namespace ALife {
-	enum EHitType;
+	enum EHitType : int;
 };
 #ifdef DEBUG
 #include "PHDebug.h"

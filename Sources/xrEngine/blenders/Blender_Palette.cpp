@@ -10,7 +10,7 @@ IC bool		p_sort			(IBlender* A, IBlender* B)
 	return stricmp(A->getComment(),B->getComment())<0;
 }
 
-#ifdef __BORLANDC__
+#if defined(__BORLANDC__) || defined(__MINGW32__)
 	#define TYPES_EQUAL(A,B) (typeid(A) == typeid(B))
 #else
 	#define TYPES_EQUAL(A,B) (typeid(A).raw_name() == typeid(B).raw_name())

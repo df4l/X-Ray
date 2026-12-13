@@ -15,7 +15,7 @@
 		template <typename _T> class _vertex\
 	>
 
-#define CSingleLinkedList	CDataStorageSingleLinkedList<sorted>::CDataStorage<_data_storage,_vertex>
+#define CSingleLinkedList	CDataStorageSingleLinkedList<sorted>::template CDataStorage<_data_storage,_vertex>
 
 TEMPLATE_SPECIALIZATION
 IC	CSingleLinkedList::CDataStorage				(const u32 vertex_count, const _dist_type _max_distance) :

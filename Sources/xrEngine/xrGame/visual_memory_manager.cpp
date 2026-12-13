@@ -151,7 +151,7 @@ void CVisualMemoryManager::reload				(LPCSTR section)
 		m_free.Load		(section,!!m_client);
 }
 
-IC	const CVisionParameters &CVisualMemoryManager::current_state() const
+	const CVisionParameters &CVisualMemoryManager::current_state() const
 {
 	return				(!m_stalker || (m_stalker->movement().mental_state() != eMentalStateDanger) ? m_free : m_danger);
 }
@@ -544,7 +544,7 @@ CVisibleObject *CVisualMemoryManager::visible_object	(const CGameObject *game_ob
 	return						(&*I);
 }
 
-IC	squad_mask_type CVisualMemoryManager::mask			() const
+	squad_mask_type CVisualMemoryManager::mask			() const
 {
 	if (!m_stalker)
 		return					(squad_mask_type(-1));

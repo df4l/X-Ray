@@ -40,3 +40,6 @@ Fvector get_bone_position	(CObject *object, LPCSTR bone_name)
 
 	return	(global_transform.c);
 }
+
+// Inline functions this file calls (Visual C++ found an out-of-line copy elsewhere).
+#include "../../ai_object_location_impl.h"

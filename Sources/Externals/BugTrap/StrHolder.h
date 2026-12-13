@@ -95,7 +95,11 @@ private:
 #pragma warning(push)
 #pragma warning(disable : 4200) // nonstandard extension used : zero-sized array in struct/union
 		/// Pointer to the string.
+#ifdef __MINGW32__
+		TCHAR m_szData[1];
+#else
 		TCHAR m_szData[0];
+#endif
 #pragma warning(pop)
 	};
 

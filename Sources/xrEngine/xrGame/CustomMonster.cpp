@@ -1161,3 +1161,6 @@ void CCustomMonster::destroy_anim_mov_ctrl	()
 	NET_Last.o_model				= movement().m_body.current.yaw;
 	NET_Last.o_torso.pitch			= movement().m_body.current.pitch;
 }
+
+// Inline functions this file calls (Visual C++ found an out-of-line copy elsewhere).
+#include "ai_object_location_impl.h"

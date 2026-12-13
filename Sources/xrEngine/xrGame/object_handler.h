@@ -12,7 +12,7 @@
 #include "graph_engine_space.h"
 
 namespace MonsterSpace {
-	enum EObjectAction;
+	enum EObjectAction : int;
 }
 
 class CAI_Stalker;

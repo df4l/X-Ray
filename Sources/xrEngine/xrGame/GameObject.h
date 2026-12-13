@@ -41,7 +41,7 @@ class CAttachableItem;
 class animation_movement_controller;
 class CBlend;
 namespace GameObject {
-	enum ECallbackType;
+	enum ECallbackType : int;
 };
 
 template <typename _return_type>

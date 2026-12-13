@@ -9,3 +9,6 @@ Output/
 # Файлы
 # Files
 *.vcxproj.user
+
+# Linux cross toolchain (Tools/Linux/setup.sh)
+.toolchain/

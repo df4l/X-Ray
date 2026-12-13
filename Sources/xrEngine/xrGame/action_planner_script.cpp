@@ -23,7 +23,7 @@ bool get_actual(const CScriptActionPlanner *action_planner)
 }
 
 #pragma optimize("s",on)
-void CActionPlanner<CScriptGameObject>::script_register(lua_State *L)
+template<> void CActionPlanner<CScriptGameObject>::script_register(lua_State *L)
 {
 	module(L)
 	[

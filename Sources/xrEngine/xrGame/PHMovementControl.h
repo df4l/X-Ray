@@ -5,7 +5,7 @@
 #include "PHCharacter.h"
 #include "MathUtils.h"
 namespace ALife {
-	enum EHitType;
+	enum EHitType : int;
 };
 
 namespace DetailPathManager {

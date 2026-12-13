@@ -69,7 +69,7 @@ protected:
 	void					Sync_Thread		();
 	void					Sync_Average	();
 
-	IC virtual	void			SendTo_LL				(void* data, u32 size, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0);													
+	 virtual	void			SendTo_LL				(void* data, u32 size, u32 dwFlags=DPNSEND_GUARANTEED, u32 dwTimeout=0);													
 
 public:
 	IPureClient				(CTimer* tm);

@@ -23,7 +23,7 @@ namespace RestrictionSpace {
 		}
 	};
 
-	enum ERestrictorTypes {
+	enum ERestrictorTypes : int {
 		eDefaultRestrictorTypeNone = u8(0),
 		eDefaultRestrictorTypeOut  = u8(1),
 		eDefaultRestrictorTypeIn   = u8(2),

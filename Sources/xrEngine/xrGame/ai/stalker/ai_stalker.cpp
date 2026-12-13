@@ -779,7 +779,7 @@ void CAI_Stalker::shedule_Update		( u32 DT )
 	}
 
 	START_PROFILE("stalker/schedule_update/inherited")
-	inherited::inherited::shedule_Update(DT);
+	CEntityAlive::shedule_Update(DT); // inherited::inherited (private typedef)
 	STOP_PROFILE
 	
 	if (Remote())		{
@@ -1090,3 +1090,6 @@ void CAI_Stalker::on_after_change_team			()
 		
 	agent_manager().member().register_in_combat	(this);
 }
+
+// Inline functions this file calls (Visual C++ found an out-of-line copy elsewhere).
+#include "../../ai_object_location_impl.h"

@@ -537,3 +537,10 @@ void CScriptGameObject::invulnerable		(bool invulnerable)
 
 	monster->invulnerable	(invulnerable);
 }
+
+#ifdef __MINGW32__
+// CScriptGameObject::object() is inline (script_game_object_impl.h) but many
+// files call it without that header: keep one out-of-line copy here for them,
+// as Visual C++ happened to.
+static CGameObject &(CScriptGameObject::*xr_mingw_emit_object)() const __attribute__((used)) = &CScriptGameObject::object;
+#endif

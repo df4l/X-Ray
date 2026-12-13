@@ -41,6 +41,9 @@ template <
 {
 protected:
 	typedef CLevelGraph _Graph;
+public:
+	typedef _Graph::const_iterator const_iterator;
+protected:
 	typedef SBaseParameters<
 		_dist_type,
 		_index_type,

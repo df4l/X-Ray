@@ -6,7 +6,7 @@ LPSTR _TrimLeft( LPSTR str )
 	LPSTR p 	= str;
 	while( *p && (u8(*p)<=u8(' ')) ) p++;
     if (p!=str){
-        for (LPSTR t=str; *p; t++,p++) *t=*p;
+        LPSTR t=str; for (; *p; t++,p++) *t=*p;
         *t = 0;
     }
 	return str;
@@ -44,7 +44,7 @@ LPCSTR _CopyVal ( LPCSTR src, LPSTR dst, char separator )
 	LPCSTR	p;
 	size_t	n;
 	p			= strchr	( src, separator );
-	n			= (p>0) ? (p-src) : xr_strlen(src);
+	n			= (p!=0) ? (p-src) : xr_strlen(src);
 	strncpy		( dst, src, n );
 	dst[n]		= 0;
 	return		dst;
@@ -215,7 +215,7 @@ LPCSTR _CopyVal ( LPCSTR src, AnsiString& dst, char separator )
 	LPCSTR	p;
 	u32		n;
 	p			= strchr	( src, separator );
-	n			= (p>0) ? (p-src) : xr_strlen(src);
+	n			= (p!=0) ? (p-src) : xr_strlen(src);
 	dst			= src;
 	dst			= dst.Delete(n+1,dst.Length());
 	return		dst.c_str();
@@ -392,7 +392,7 @@ LPCSTR _CopyVal ( LPCSTR src, xr_string& dst, char separator )
 	LPCSTR		p;
 	ptrdiff_t	n;
 	p			= strchr	( src, separator );
-	n			= (p>0) ? (p-src) : xr_strlen(src);
+	n			= (p!=0) ? (p-src) : xr_strlen(src);
 	dst			= src;
 	dst			= dst.erase	(n,dst.length());
 	return		dst.c_str();

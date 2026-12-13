@@ -95,7 +95,7 @@ _tb_loop:
 		add   ecx,22020
 		add   edx,113508
 
-		add   ebx,4 * ( TYPE tv_sshort )
+		add   ebx,4 * 2 /* TYPE tv_sshort */
 		cmp   esi,14553472
 
 		jl   _tb_loop
@@ -137,8 +137,8 @@ _tb_loop:
 				movd mm0,DWORD PTR [eax]   ; mm0 = 0 | 0 | 0 | 0 | nY4 | nY3 | nY2 | nY1
 				movd mm1,DWORD PTR [ebx]   ; mm1 = 0 | 0 | 0 | 0 | nY8 | nY7 | nY6 | nY5
 
-				movzx edx,DWORD PTR [edi]   ; edx = V1
-				movzx ecx,DWORD PTR [edi+1]  ; ecx = V2
+				movzx edx,BYTE PTR [edi]   ; edx = V1
+				movzx ecx,BYTE PTR [edi+1]  ; ecx = V2
 
 				punpcklbw mm0,mm2     ; mm0 = nY4 | nY3 | nY2 | nY1
 				punpcklbw mm1,mm2     ; mm1 = nY8 | nY7 | nY6 | nY5
@@ -166,8 +166,8 @@ _tb_loop:
 				movq mm6,mm3      ; mm6 = nY6 | nY5 | nY2 | nY1
 				movq mm7,mm0      ; mm7 = nY8 | nY7 | nY4 | nY3
 
-				movzx edx,DWORD PTR [edi]   ; edx = U1
-				movzx ecx,DWORD PTR [edi+1]  ; ecx = U2
+				movzx edx,BYTE PTR [edi]   ; edx = U1
+				movzx ecx,BYTE PTR [edi+1]  ; ecx = U2
 
 				pshufw mm1,mm1,00000000b   ; mm1 = ttl[nV1][1] | ttl[nV1][1] | ttl[nV1][1] | ttl[nV1][1]
 				pshufw mm2,mm2,00000000b   ; mm2 = ttl[nV2][1] | ttl[nV2][1] | ttl[nV2][1] | ttl[nV2][1]

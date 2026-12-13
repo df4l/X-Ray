@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <EmptyType.h>
 #include "graph_vertex.h"
 #include "graph_edge.h"
 #include "object_broker.h"

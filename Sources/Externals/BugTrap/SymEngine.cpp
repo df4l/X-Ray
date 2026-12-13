@@ -1471,7 +1471,7 @@ BOOL CSymEngine::GetCurrentThreadContext(PCONTEXT pContext)
 		push ds
 		pop es
 		// ECX = sizeof(*pContext)
-		mov ecx, size CONTEXT
+		mov ecx, 0x2CC // size CONTEXT (x86)
 		// EAX = 0
 		xor eax, eax
 		// store EDI
