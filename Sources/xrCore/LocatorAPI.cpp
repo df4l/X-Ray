@@ -260,31 +260,174 @@ void CLocatorAPI::Register		(LPCSTR name, u32 vfs, u32 crc, u32 ptr, u32 size_re
 	}
 }
 
-IReader* open_chunk(void* ptr, u32 ID)	
+//////////////////////////////////////////////////////////////////////
+// Archive (.db/.xdb) headers
+//
+// The file table of an archive is chunk 1, LZ-compressed and, in the retail
+// archives of Shadow of Chernobyl, scrambled with a key that depends on the
+// edition: the Russian one (1.0000 RU...) and the worldwide one (1.0004+,
+// Steam, GOG...) differ. The executable used to pick a single key at compile
+// time (RUSSIAN_BUILD in xrEngine/trivial_encryptor.h), so archives of the
+// other edition could not be read. Every known key is tried here instead, and
+// the decoded table is checked before it is used.
+//////////////////////////////////////////////////////////////////////
+
+namespace db_header {
+
+struct key
+{
+	LPCSTR		name;
+	u32			table_seed;
+	u32			table_iterations;
+	u32			encrypt_seed;
+};
+
+static const key	keys[] = {
+	{ "worldwide",	6011979,	1024,	24031979 },
+	{ "russian",	20091958,	2048,	20031955 },
+};
+static const u32	key_count = sizeof(keys)/sizeof(keys[0]);
+
+class random32
+{
+	u32			m_seed;
+public:
+	IC			random32	(u32 seed) : m_seed(seed) {}
+	IC	u32		random		(u32 range)
+	{
+		m_seed	= 0x08088405*m_seed + 1;
+		return	(u32(u64(m_seed)*u64(range) >> 32));
+	}
+};
+
+// trivial_encryptor::decode (xrEngine), with the key as a parameter
+static void	descramble	(const key& K, const u8* src, u32 size, u8* dst)
+{
+	u8			alphabet[256], back[256];
+	for (u32 i=0; i<256; ++i)
+		alphabet[i]			= (u8)i;
+
+	random32	table		(K.table_seed);
+	for (u32 i=0; i<K.table_iterations; ++i) {
+		u32		j			= table.random(256);
+		u32		k			= table.random(256);
+		while (j == k)
+			k				= table.random(256);
+		std::swap			(alphabet[j],alphabet[k]);
+	}
+	for (u32 i=0; i<256; ++i)
+		back[alphabet[i]]	= (u8)i;
+
+	random32	stream		(K.encrypt_seed);
+	for (u32 i=0; i<size; ++i)
+		dst[i]				= back[src[i] ^ u8(stream.random(256) & 0xff)];
+}
+
+// Does `data` read as a file table (see CLocatorAPI::ProcessArchive) of an
+// archive of `archive_size` bytes?
+static bool	valid		(const u8* data, u32 size, u32 archive_size)
+{
+	if (0==size)			return false;
+	u32			pos			= 0;
+	while (pos < size) {
+		if (size-pos < 2)	return false;
+		u32		entry		= *(const u16*)(data+pos);
+		pos					+= 2;
+		if (entry < 4*sizeof(u32) || entry >= sizeof(string_path) + 4*sizeof(u32) || size-pos < entry)
+			return			false;
+
+		const u8* e			= data + pos;
+		u32		size_compr	= *(const u32*)(e + 4);
+		u32		name_length	= entry - 4*sizeof(u32);
+		u32		ptr			= *(const u32*)(e + 12 + name_length);
+		if (0==name_length)	return false;
+		for (u32 i=0; i<name_length; ++i)
+			if (e[12+i] < 0x20)	return false;
+		if (ptr > archive_size || size_compr > archive_size-ptr)
+			return			false;
+		pos					+= entry;
+	}
+	return					true;
+}
+
+// LZ-decompresses `src` and checks the result; on success the caller owns `*dest`.
+static bool	unpack		(u8* src, u32 size, u32 archive_size, u8** dest, unsigned* dest_sz)
+{
+	if (size < 4)			return false;
+	// LzHuf can't expand more than ~48 times: a wrong key gives a wild size
+	u32			claimed		= *(const u32*)src;
+	if (0==claimed || claimed > 128*1024*1024 || u64(claimed) > u64(size)*64)
+		return				false;
+	_decompressLZ			(dest,dest_sz,src,size);
+	// Decode() may write up to a match's length past the size it was given
+	if (*dest_sz>=claimed && valid(*dest,claimed,archive_size)) {
+		*dest_sz			= claimed;
+		return				true;
+	}
+	xr_free					(*dest);
+	return					false;
+}
+
+} // namespace db_header
+
+// Reads chunk `ID` of an archive (the file table): see above.
+IReader* open_chunk(void* ptr, u32 ID, LPCSTR archive_name, bool plain_first)
 {
 	BOOL			res;
 	u32				dwType, dwSize;
 	DWORD			read_byte;
+	u32 archive_size= GetFileSize(ptr,0);
 	u32 pt			= SetFilePointer(ptr,0,0,FILE_BEGIN); VERIFY(pt!=INVALID_SET_FILE_POINTER);
 	while (true){
 		res			= ReadFile	(ptr,&dwType,4,&read_byte,0); 
-		VERIFY(res&&(read_byte==4));
+		if (!res || read_byte!=4)	return 0;
 		res			= ReadFile	(ptr,&dwSize,4,&read_byte,0); 
-		VERIFY(res&&(read_byte==4));
+		if (!res || read_byte!=4)	return 0;
 		if ((dwType&(~CFS_CompressMark)) == ID) {
 			u8* src_data	= xr_alloc<u8>(dwSize);
-			res				= ReadFile	(ptr,src_data,dwSize,&read_byte,0); VERIFY(res&&(read_byte==dwSize));
-			if (dwType&CFS_CompressMark) {
-				BYTE*			dest;
-				unsigned		dest_sz;
-				if (g_temporary_stuff)
-					g_temporary_stuff	(src_data,dwSize,src_data);
-				_decompressLZ	(&dest,&dest_sz,src_data,dwSize);
-				xr_free			(src_data);
-				return xr_new<CTempReader>(dest,dest_sz,0);
-			} else {
+			res				= ReadFile	(ptr,src_data,dwSize,&read_byte,0); R_ASSERT3(res&&(read_byte==dwSize),"Can't read archive header",archive_name);
+			if (!(dwType&CFS_CompressMark))
 				return xr_new<CTempReader>(src_data,dwSize,0);
+
+			// Candidates, in order: the key that worked last time, the known
+			// keys, the executable's own decoder (g_temporary_stuff), none.
+			// Archives made for mods (.xdb) are usually not scrambled.
+			static int		last_ok	= -1;
+			const int		PLAIN	= int(db_header::key_count), EXTERNAL = PLAIN+1;
+			int				order[db_header::key_count + 3];
+			u32				count	= 0;
+			if (plain_first)						order[count++] = PLAIN;
+			if (last_ok >= 0 && last_ok < PLAIN)	order[count++] = last_ok;
+			for (int k=0; k<PLAIN; ++k)
+				if (k != last_ok)					order[count++] = k;
+			if (g_temporary_stuff)					order[count++] = EXTERNAL;
+			if (!plain_first)						order[count++] = PLAIN;
+
+			u8* work		= xr_alloc<u8>(dwSize);
+			for (u32 i=0; i<count; ++i) {
+				int			c		= order[i];
+				u8*			input	= src_data;
+				if (c < PLAIN)			db_header::descramble(db_header::keys[c],src_data,dwSize,input=work);
+				else if (c == EXTERNAL)	g_temporary_stuff(src_data,dwSize,input=work);
+
+				BYTE*		dest;
+				unsigned	dest_sz;
+				if (!db_header::unpack(input,dwSize,archive_size,&dest,&dest_sz))
+					continue;
+
+				if (c < PLAIN) {
+					if (c != last_ok)
+						Msg			("* FS: archive header key: %s (%s)",db_header::keys[c].name,archive_name);
+					last_ok			= c;
+				}
+				xr_free				(work);
+				xr_free				(src_data);
+				return xr_new<CTempReader>(dest,dest_sz,0);
 			}
+			xr_free			(work);
+			xr_free			(src_data);
+			Msg				("! FS: unknown archive format (header can't be decoded with any known key): %s",archive_name);
+			return			0;
 		}else{ 
 			pt		= SetFilePointer(ptr,dwSize,0,FILE_CURRENT); 
 			if (pt==INVALID_SET_FILE_POINTER) return 0;
@@ -303,12 +446,6 @@ void CLocatorAPI::ProcessArchive(LPCSTR _path, LPCSTR base_path)
 		if (it->path==path)	
 				return;
 
-	DUMMY_STUFF	*g_temporary_stuff_subst = NULL;
-	if( strstr(_path,".xdb") )
-	{
-		g_temporary_stuff_subst		= g_temporary_stuff;
-		g_temporary_stuff			= NULL;
-	}
 	// open archive
 	archives.push_back		(archive());
 	archive& A				= archives.back();
@@ -334,7 +471,7 @@ void CLocatorAPI::ProcessArchive(LPCSTR _path, LPCSTR base_path)
 	strcat				(base,"\\");
 
 	// Read headers
-	IReader* hdr		= open_chunk(A.hSrcFile,1); R_ASSERT(hdr);
+	IReader* hdr		= open_chunk(A.hSrcFile,1,*path,0!=strstr(*path,".xdb")); R_ASSERT3(hdr,"Can't read archive header",*path);
 	RStringVec	fv;
 	while (!hdr->eof())
 	{
@@ -376,9 +513,6 @@ void CLocatorAPI::ProcessArchive(LPCSTR _path, LPCSTR base_path)
 		Register		(full,(u32)vfs,crc,ptr,size_real,size_compr,0);
 	}
 	hdr->close			();
-
-	if(g_temporary_stuff_subst)
-		g_temporary_stuff		= g_temporary_stuff_subst;
 }
 
 void CLocatorAPI::ProcessOne	(const char* path, void* _F)
