@@ -678,6 +678,9 @@ def main():
               "-fms-extensions", "-fms-compatibility", "-fms-compatibility-version=19.40",
               "-D_MT",
               "-fno-strict-aliasing", "-fwrapv", "-mstackrealign",
+              # The engine tests "0 == this" (ShaderElement::equal...): Visual C++ keeps
+              # such tests, clang drops them unless null pointers are defined behaviour.
+              "-fno-delete-null-pointer-checks",
               # Visual C++ accepts these; clang makes them errors by default.
               "-Wno-microsoft-include", "-Wno-error=register", "-Wno-c++11-narrowing",
               "-Wno-address-of-temporary"]

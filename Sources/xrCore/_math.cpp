@@ -290,6 +290,12 @@ struct THREAD_NAME	{
 };
 void	thread_name	(const char* name)
 {
+	// Only a debugger reads the name. Without one the exception must be caught
+	// below, and in builds where __try/__except is not real SEH (MinGW: see
+	// Tools/Linux/mingw/xr_mingw.h) it would reach the unhandled-exception filter.
+	if (!IsDebuggerPresent())
+		return;
+
 	THREAD_NAME		tn;
 	tn.dwType		= 0x1000;
 	tn.szName		= name;
