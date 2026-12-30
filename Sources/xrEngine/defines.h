@@ -12,6 +12,8 @@
 
 // textures
 ENGINE_API extern	int		psTextureLOD		;
+ENGINE_API extern	int		psFPSLimit			;
+ENGINE_API extern	int		psMenuFPSLimit		;
 
 // psDeviceFlags
 enum {

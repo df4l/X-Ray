@@ -553,6 +553,8 @@ void CCC_Register()
 
 
 	CMD3(CCC_Mask,		"rs_v_sync",			&psDeviceFlags,		rsVSync				);
+	CMD4(CCC_Integer,	"rs_fps_limit",			&psFPSLimit,		0,		1000		);
+	CMD4(CCC_Integer,	"rs_menu_fps_limit",	&psMenuFPSLimit,	0,		1000		);
 //	CMD3(CCC_Mask,		"rs_disable_objects_as_crows",&psDeviceFlags,	rsDisableObjectsAsCrows	);
 	CMD3(CCC_Mask,		"rs_fullscreen",		&psDeviceFlags,		rsFullscreen			);
 	CMD3(CCC_Mask,		"rs_refresh_60hz",		&psDeviceFlags,		rsRefresh60hz			);

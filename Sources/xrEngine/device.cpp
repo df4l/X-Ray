@@ -15,6 +15,7 @@
 
 #include "x_ray.h"
 #include "render.h"
+#include "IGame_Persistent.h"
 
 ENGINE_API CRenderDevice Device;
 ENGINE_API BOOL g_bRendering = FALSE; 
@@ -195,6 +196,10 @@ void CRenderDevice::Run			()
 
 	CHK_DX(HW.pDevice->Clear(0,0,D3DCLEAR_TARGET,D3DCOLOR_XRGB(0,0,0),1,0));
 
+#ifndef DEDICATED_SERVER
+	u64				frame_start_qpc = CPU::QPC();
+#endif
+
 	while( WM_QUIT != msg.message  )
     {
         bGotMsg = PeekMessage( &msg, NULL, 0U, 0U, PM_REMOVE );
@@ -305,6 +310,32 @@ void CRenderDevice::Run			()
 				}
 
 //				Msg(FPS_str);
+#else
+				if (!g_bBenchmark && b_is_Active)
+				{
+					const bool bInMenu = g_pGamePersistent && g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive();
+					const int fps_limit = bInMenu
+						? (psMenuFPSLimit > 0 ? psMenuFPSLimit : psFPSLimit)
+						: psFPSLimit;
+					if (fps_limit > 0 && CPU::qpc_freq > 0)
+					{
+						const u64 target_ticks = CPU::qpc_freq / u64(fps_limit);
+						for (;;)
+						{
+							const u64 now = CPU::QPC();
+							const u64 elapsed = (now > frame_start_qpc) ? (now - frame_start_qpc) : 0;
+							if (elapsed >= target_ticks)
+								break;
+							const u64 rem_ticks = target_ticks - elapsed;
+							const u32 rem_ms = u32((rem_ticks * u64(1000)) / CPU::qpc_freq);
+							if (rem_ms > 1)
+								Sleep(rem_ms - 1);
+							else
+								Sleep(0);
+						}
+					}
+				}
+				frame_start_qpc = CPU::QPC();
 #endif
 
 			} else {
@@ -366,7 +397,6 @@ void ProcessLoading				(RP_FUNC *f)
 }
 
 ENGINE_API BOOL bShowPauseString = TRUE;
-#include "IGame_Persistent.h"
 
 void CRenderDevice::Pause(BOOL bOn, BOOL bTimer, BOOL bSound, LPCSTR reason)
 {
